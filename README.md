@@ -9,6 +9,8 @@ resolution, and runtime setup.
 | `bin/meson-tests --list BUILD_DIR [--json]` | Reads test names and suites from an existing Meson Ninja build. Requires Python 3. |
 | `bin/meson-tests BUILD_DIR [TEST ...]` | Runs selected tests or the entire project suite with Meson's `--no-rebuild`. Writes Meson logs under the build tree and returns Meson's exit status. |
 | `bin/run-localized LOCALE LOCALE_DIR PROGRAM [ARG ...]` | Runs a command using `system`, `en`, `de`, `ru`, `ar`, or `he`. Use an empty catalog directory to inherit the environment. |
+| `bin/workspace-repos WORKSPACE_ROOT {status\|push}` | Shows repository state or preflights and pushes first-party submodules before the workspace branch. Pass submodule paths after `push` to exclude separately published pins. |
+| `bin/update-repos-if-requested WORKSPACE_ROOT` | Updates submodules only when `PLAINROOT_UPDATE_REPOS=1`. |
 | `lib/meson.sh` | Provides Ninja build-tree checks and Meson setup or reconfiguration to Bash callers. |
 
 The locale launcher applies catalog and message-locale settings to the child
@@ -16,8 +18,9 @@ process. Install the selected system locale before testing translations.
 
 ## Use from a Plainroot checkout
 
-Keep this checkout beside `plainroot-desktop` or `plainroot-games`. Both accept
-`PLAINROOT_SCRIPTS_ROOT` when the shared checkout is elsewhere. Use the
+Desktop pins this repository at `plainroot-desktop/plainroot-scripts/`. Games
+uses a sibling checkout by default. Both accept `PLAINROOT_SCRIPTS_ROOT` when
+the shared checkout is elsewhere. Use the
 project's existing Just commands to preserve its workspace runtime environment.
 
 ```sh
