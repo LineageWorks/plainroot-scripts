@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+  printf 'Usage: %s BUILD_DIR [TEST ...]\n       %s --list BUILD_DIR [--json]\n' "${0##*/}" "${0##*/}"
+}
+
+if (($# == 0)); then usage >&2; exit 2; fi
+if [[ "$1" == --help || "$1" == -h ]]; then usage; exit 0; fi
+list_tests=0
+if [[ "$1" == --list ]]; then
+  list_tests=1
+  shift
+  if (($# < 1 || $# > 2)) || [[ -n ${2:-} && ${2:-} != --json ]]; then
+    usage >&2
+    exit 2
+  fi
+fi
+
+build_dir=$1
+shift
+test_metadata="$build_dir/meson-info/intro-tests.json"
+if [[ ! -f "$test_metadata" || ! -f "$build_dir/build.ninja" ]]; then
+  printf 'error: test metadata or Ninja build files are missing in %s; configure and build the project first\n' "$build_dir" >&2
+  exit 1
+fi
+
+if ((list_tests)); then
+  exec python3 - "$test_metadata" "${1:-}" <<'PYTHON'
+import json
+import sys
+from pathlib import Path
+
+tests = json.loads(Path(sys.argv[1]).read_text())
+if sys.argv[2] == "--json":
+    print(json.dumps([{"name": test["name"], "suite": test["suite"]} for test in tests], indent=2))
+else:
+    for test in tests:
+        print(test["name"])
+PYTHON
+fi
+
+arguments=(--no-rebuild --print-errorlogs -C "$build_dir")
+if (($#)); then arguments+=(-- "$@"); fi
+printf 'Meson test logs: %s/meson-logs/\n' "$build_dir" >&2
+exec meson test "${arguments[@]}"
