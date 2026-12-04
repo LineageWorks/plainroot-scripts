@@ -49,6 +49,23 @@ fi
 plainroot_meson_configure "$project" "$build_dir"
 plainroot_meson_ninja_tree_ready "$build_dir"
 
+# Stage twice from outside the artwork source, as Desktop does on refresh.
+art_source="$scratch/art source"
+art_build="$build_root/art target"
+mkdir -p "$art_source"
+cat > "$art_source/meson.build" <<'MESON'
+project('art-fixture')
+install_data('index.theme', install_dir: get_option('datadir') / 'icons' / 'Fixture')
+MESON
+for option in icon_themes wallpapers branding games development_assets source_artwork plugins streaming; do
+  printf "option('%s', type: 'boolean')\n" "$option"
+done > "$art_source/meson_options.txt"
+touch "$art_source/index.theme"
+for prefix in /usr /opt/plainroot; do
+  "$root/bin/stage-plainroot-art-icons" "$art_source" "$art_build" "$scratch/stage" "$prefix"
+  [[ -f "$scratch/stage$prefix/share/icons/Fixture/index.theme" ]]
+done
+
 launcher="$root/bin/run-localized"
 export LC_ALL=C LANGUAGE=C PLAINROOT_I18N_LOCALE_DIR="inherited catalogs"
 system="$("$launcher" system '' env)"

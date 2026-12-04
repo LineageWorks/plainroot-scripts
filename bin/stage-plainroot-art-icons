@@ -57,7 +57,7 @@ meson_options=(
 
 printf '==> Configure plainroot-art icon themes from %s\n' "$source_dir"
 if [[ -f "$build_dir/meson-private/coredata.dat" ]]; then
-  meson setup --reconfigure "$build_dir" "${meson_options[@]}"
+  meson setup --reconfigure "$build_dir" "$source_dir" "${meson_options[@]}"
 else
   meson setup "$build_dir" "$source_dir" "${meson_options[@]}"
 fi
