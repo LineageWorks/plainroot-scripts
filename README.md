@@ -11,6 +11,7 @@ resolution, and runtime setup.
 | `bin/run-localized LOCALE LOCALE_DIR PROGRAM [ARG ...]` | Runs a command using `system`, `en`, `de`, `ru`, `ar`, or `he`. Use an empty catalog directory to inherit the environment. |
 | `bin/workspace-repos WORKSPACE_ROOT {status\|push}` | Shows repository state or preflights and pushes first-party submodules before the workspace branch. Pass submodule paths after `push` to exclude separately published pins. |
 | `bin/update-repos-if-requested WORKSPACE_ROOT` | Updates submodules only when `PLAINROOT_UPDATE_REPOS=1`. |
+| `bin/stage-plainroot-art-icons SOURCE_DIR BUILD_DIR DESTDIR PREFIX [BUILD_TYPE]` | Installs only the Plainroot icon themes and their attribution metadata into a staging prefix. |
 | `lib/meson.sh` | Provides Ninja build-tree checks and Meson setup or reconfiguration to Bash callers. |
 
 The locale launcher applies catalog and message-locale settings to the child

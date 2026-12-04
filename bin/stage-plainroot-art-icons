@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+  printf 'Usage: %s SOURCE_DIR BUILD_DIR DESTDIR PREFIX [BUILD_TYPE]\n' "${0##*/}" >&2
+}
+
+if (($# < 4 || $# > 5)); then usage; exit 2; fi
+
+source_dir=$(realpath -e -- "$1")
+build_dir=$2
+destdir=$3
+prefix=$4
+build_type=${5:-debugoptimized}
+
+[[ -f "$source_dir/meson.build" ]] || {
+  printf 'error: plainroot-art Meson project is missing: %s\n' "$source_dir" >&2
+  exit 1
+}
+[[ "$prefix" == /* && "$prefix" != / && "$prefix" == "$(realpath -ms -- "$prefix")" ]] || {
+  printf 'error: refusing unsafe install prefix: %s\n' "$prefix" >&2
+  exit 2
+}
+[[ "$destdir" == /* ]] || {
+  printf 'error: DESTDIR must be absolute: %s\n' "$destdir" >&2
+  exit 2
+}
+destdir=$(realpath -m -- "$destdir")
+[[ "$destdir" != / ]] || {
+  printf 'error: refusing to install plainroot-art icons to the filesystem root\n' >&2
+  exit 2
+}
+[[ "$build_dir" == /* ]] || build_dir="$PWD/$build_dir"
+build_dir=$(realpath -m -- "$build_dir")
+[[ "$build_dir" != "$source_dir" && "$build_dir" != "$source_dir/"* ]] || {
+  printf 'error: plainroot-art build directory must be outside its source tree: %s\n' "$build_dir" >&2
+  exit 2
+}
+[[ "$destdir" != "$build_dir" && "$destdir" != "$build_dir/"* &&
+   "$build_dir" != "$destdir/"* ]] || {
+  printf 'error: staging destination overlaps the plainroot-art build directory: %s\n' "$destdir" >&2
+  exit 2
+}
+
+meson_options=(
+  "--prefix=$prefix"
+  "--buildtype=$build_type"
+  -Dicon_themes=true
+  -Dwallpapers=false
+  -Dbranding=false
+  -Dgames=false
+  -Ddevelopment_assets=false
+  -Dsource_artwork=false
+  -Dplugins=false
+  -Dstreaming=false
+)
+
+printf '==> Configure plainroot-art icon themes from %s\n' "$source_dir"
+if [[ -f "$build_dir/meson-private/coredata.dat" ]]; then
+  meson setup --reconfigure "$build_dir" "${meson_options[@]}"
+else
+  meson setup "$build_dir" "$source_dir" "${meson_options[@]}"
+fi
+
+mkdir -p -- "$destdir"
+printf '==> Stage Plainroot icon themes under %s\n' "$destdir"
+meson install -C "$build_dir" --no-rebuild --destdir "$destdir"
