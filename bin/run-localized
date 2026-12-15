@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   printf 'Usage: %s LOCALE LOCALE_DIR PROGRAM [ARG ...]\n' "${0##*/}"
-  printf 'Locales are system, en, de, ru, ar, and he. Pass an empty LOCALE_DIR to inherit the catalog path.\n'
+  printf 'Locales are system, en, de, ru, ar, he, and it. Pass an empty LOCALE_DIR to inherit the catalog path.\n'
 }
 
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then usage; exit 0; fi
@@ -27,8 +27,9 @@ case "$selected_locale" in
   ru) message_locale="ru_RU.utf8" ;;
   ar) message_locale="ar_EG.utf8" ;;
   he) message_locale="he_IL.utf8" ;;
+  it) message_locale="it_IT.utf8" ;;
   *)
-    echo "unsupported locale '$selected_locale' (choose system, en, de, ru, ar, or he)" >&2
+    echo "unsupported locale '$selected_locale' (choose system, en, de, ru, ar, he, or it)" >&2
     exit 2
     ;;
 esac
